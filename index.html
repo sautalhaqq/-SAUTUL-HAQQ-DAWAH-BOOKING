@@ -107,6 +107,75 @@ document.getElementById("bookingForm").addEventListener("submit",function(event)
 event.preventDefault();
 document.getElementById("formMessage").textContent="Your form is ready. Database connection is the next step. No booking has been saved yet.";
 });
+
+<script>
+const SUPABASE_URL = "https://ahtnccuhgnqdcjdwahno.supabase.co";
+const SUPABASE_KEY = "sb_publishable_zStLmE207Al16hIXj-3f9w_uKEU4EB8";
+
+document.getElementById("bookingForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  const message = document.getElementById("formMessage");
+  const values = Object.fromEntries(new FormData(form).entries());
+
+  const organisation = values.organisation.trim();
+  const details = [
+    organisation ? "Organisation: " + organisation : "",
+    values.scholar ? "Preferred scholar: " + values.scholar : "",
+    values.details || ""
+  ].filter(Boolean).join("\n");
+
+  const booking = {
+    requester_type: organisation ? "organisation" : "individual",
+    requester_name: values.fullName.trim(),
+    requester_phone: values.phone.trim(),
+    requester_email: values.email.trim() || null,
+    programme_title: values.programme,
+    programme_date: values.date,
+    venue: values.venue.trim(),
+    country: "Ghana",
+    additional_details: details || null
+  };
+
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  message.textContent = "Sending your booking request...";
+
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/rest/v1/booking_requests",
+      {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(booking)
+      }
+    );
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(error);
+    }
+
+    message.textContent =
+      "Booking request submitted successfully! We will contact you.";
+    form.reset();
+
+  } catch (error) {
+    console.error(error);
+    message.textContent =
+      "Submission failed. Please try again or contact the administrator.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit Booking Request";
+  }
+});
 </script>
+
 </body>
 </html>
