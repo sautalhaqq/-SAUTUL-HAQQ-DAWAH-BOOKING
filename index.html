@@ -1,126 +1,19 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SAUTUL HAQQ DAWAH BOOKING</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;color:#18352b;background:#f7faf7;line-height:1.6}
-header{background:#064e3b;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
-header h2{font-size:19px}
-nav a{color:white;text-decoration:none;margin:0 9px;font-size:14px}
-.hero{padding:75px 8%;text-align:center;background:linear-gradient(135deg,#064e3b,#15803d);color:white}
-.hero h1{font-size:clamp(30px,5vw,48px);margin-bottom:15px}
-.hero p{max-width:650px;margin:0 auto 25px}
-.btn{display:inline-block;background:#d4af37;color:#173b2c;padding:12px 24px;border:0;border-radius:6px;text-decoration:none;font-weight:bold;cursor:pointer}
-section{padding:55px 7%}
-.section-title{text-align:center;margin-bottom:30px;color:#065f46}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
-.card{background:white;padding:25px;border-radius:10px;box-shadow:0 3px 15px #0000000c}
-.card h3{color:#08734d;margin-bottom:10px}
-.booking{max-width:650px;margin:auto;background:white;padding:28px;border-radius:12px;box-shadow:0 3px 18px #00000012}
-label{display:block;font-weight:bold;margin:12px 0 5px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ccd8d0;border-radius:6px;font:inherit}
-textarea{min-height:100px}
-button{margin-top:18px}
-footer{text-align:center;background:#064e3b;color:white;padding:25px}
-.notice{text-align:center;color:#68776e;font-size:13px;margin-top:12px}
-</style>
-</head>
-<body>
-<header>
-<h2>SAUTUL HAQQ DAWAH BOOKING</h2>
-<nav>
-<a href="#home">Home</a>
-<a href="#services">Services</a>
-<a href="#booking">Book a Scholar</a>
-</nav>
-</header>
-
-<div class="hero" id="home">
-<h1>Connecting Scholars with Communities</h1>
-<p>Organise Islamic lectures, seminars, conferences and spiritual programmes with qualified Dawah scholars.</p>
-<a class="btn" href="#booking">Request a Booking</a>
-</div>
-
-<section id="services">
-<h2 class="section-title">Our Services</h2>
-<div class="cards">
-<div class="card"><h3>Islamic Lectures</h3><p>Invite scholars for Islamic lectures and reminders.</p></div>
-<div class="card"><h3>Seminars</h3><p>Organise educational Islamic seminars and workshops.</p></div>
-<div class="card"><h3>Conferences</h3><p>Arrange scholars for Islamic conferences and gatherings.</p></div>
-<div class="card"><h3>Community Programmes</h3><p>Connect communities with knowledgeable speakers.</p></div>
-</div>
-</section>
-
-<section id="booking">
-<h2 class="section-title">Request a Dawah Booking</h2>
-<form class="booking" id="bookingForm">
-<label>Full Name</label>
-<input name="fullName" required placeholder="Enter your full name">
-
-<label>Organisation / Mosque</label>
-<input name="organisation" placeholder="Enter organisation name">
-
-<label>Phone Number</label>
-<input name="phone" type="tel" required placeholder="Enter phone number">
-
-<label>Email Address</label>
-<input name="email" type="email" placeholder="Enter email address">
-
-<label>Programme Type</label>
-<select name="programme" required>
-<option value="">Select programme</option>
-<option>Islamic Lecture</option>
-<option>Seminar</option>
-<option>Conference</option>
-<option>Community Programme</option>
-<option>Other</option>
-</select>
-
-<label>Preferred Scholar</label>
-<input name="scholar" placeholder="Scholar's name (if known)">
-
-<label>Programme Date</label>
-<input name="date" type="date" required>
-
-<label>Venue / Location</label>
-<input name="venue" required placeholder="Enter programme venue">
-
-<label>Additional Details</label>
-<textarea name="details" placeholder="Tell us about your programme"></textarea>
-
-<button class="btn" type="submit">Submit Booking Request</button>
-<p class="notice" id="formMessage">Booking requests will be connected to the live database in the next development stage.</p>
-</form>
-</section>
-
-<footer>
-<h3>SAUTUL HAQQ DAWAH BOOKING</h3>
-<p>Serving Islam through knowledge, guidance and community engagement.</p>
-<p>© 2026 SAUTUL HAQQ DAWAH BOOKING</p>
-</footer>
-<script>
-document.getElementById("bookingForm").addEventListener("submit",function(event){
-event.preventDefault();
-document.getElementById("formMessage").textContent="Your form is ready. Database connection is the next step. No booking has been saved yet.";
-});
-
 <script>
 const SUPABASE_URL = "https://ahtnccuhgnqdcjdwahno.supabase.co";
 const SUPABASE_KEY = "sb_publishable_zStLmE207Al16hIXj-3f9w_uKEU4EB8";
 
-document.getElementById("bookingForm").addEventListener("submit", async function(event) {
+const form = document.getElementById("bookingForm");
+const message = document.getElementById("formMessage");
+
+form.addEventListener("submit", async function(event) {
   event.preventDefault();
 
-  const form = event.currentTarget;
   const button = form.querySelector('button[type="submit"]');
-  const message = document.getElementById("formMessage");
   const values = Object.fromEntries(new FormData(form).entries());
 
   const organisation = values.organisation.trim();
+
   const details = [
     organisation ? "Organisation: " + organisation : "",
     values.scholar ? "Preferred scholar: " + values.scholar : "",
@@ -128,6 +21,7 @@ document.getElementById("bookingForm").addEventListener("submit", async function
   ].filter(Boolean).join("\n");
 
   const booking = {
+    requester_id: null,
     requester_type: organisation ? "organisation" : "individual",
     requester_name: values.fullName.trim(),
     requester_phone: values.phone.trim(),
@@ -136,7 +30,8 @@ document.getElementById("bookingForm").addEventListener("submit", async function
     programme_date: values.date,
     venue: values.venue.trim(),
     country: "Ghana",
-    additional_details: details || null
+    additional_details: details || null,
+    status: "pending"
   };
 
   button.disabled = true;
@@ -163,19 +58,17 @@ document.getElementById("bookingForm").addEventListener("submit", async function
     }
 
     message.textContent =
-      "Booking request submitted successfully! We will contact you.";
+      "Booking submitted successfully! We will contact you.";
+
     form.reset();
 
   } catch (error) {
-    console.error(error);
+    console.error("Booking error:", error);
     message.textContent =
-      "Submission failed. Please try again or contact the administrator.";
+      "Booking failed. Please try again or contact the administrator.";
   } finally {
     button.disabled = false;
     button.textContent = "Submit Booking Request";
   }
 });
 </script>
-
-</body>
-</html>
